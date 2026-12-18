@@ -12,6 +12,30 @@
             ref="account_payment_order.account_payment_order_form"
         />
         <field name="arch" type="xml">
+            <button name="draft2open" position="attributes">
+                <attribute name="states" />
+                <attribute
+                    name="attrs"
+                >{'invisible': ['|', ('state', '!=', 'draft'), '&amp;', '&amp;', ('payment_mode_netting', '=', True), ('date_prefered', '=', 'due'), ('has_negative_line', '=', True)]}</attribute>
+            </button>
+            <button name="draft2open" position="after">
+                <button
+                    name="draft2open"
+                    type="object"
+                    attrs="{'invisible': ['|', '|', '|', ('state', '!=', 'draft'), ('payment_mode_netting', '=', False), ('date_prefered', '!=', 'due'), ('has_negative_line', '=', False)]}"
+                    string="Confirm Payments"
+                    class="oe_highlight"
+                    confirm="Transfers with netted lines will be paid at the earliest due date of their vendor bills, not at the due date of each bill. Confirm?"
+                />
+            </button>
+            <field name="payment_mode_id" position="after">
+                <field
+                    name="netting"
+                    attrs="{'invisible': [('netting', '=', False)]}"
+                />
+                <field name="payment_mode_netting" invisible="1" />
+                <field name="has_negative_line" invisible="1" />
+            </field>
             <div name="button_box" position="inside">
                 <button
                     class="oe_stat_button"

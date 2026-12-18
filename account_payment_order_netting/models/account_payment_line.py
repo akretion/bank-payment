@@ -15,6 +15,7 @@ class AccountPaymentLine(models.Model):
 
     @api.depends(
         "order_id.payment_method_id.bank_account_required",
+        "order_id.netting",
         "order_id.payment_mode_id.netting",
         "order_id.payment_mode_id.group_lines",
         "order_id.payment_line_ids.amount_currency",
@@ -34,9 +35,10 @@ class AccountPaymentLine(models.Model):
     def _check_netting_line(self):
         for line in self:
             currency = line.currency_id
+            order = line.order_id
             if not (
-                line.order_id.payment_mode_id.netting
-                and currency.compare_amounts(line.amount_currency, 0) < 0
+                (order.netting or order.payment_mode_id.netting)
+                and line._filter_negative()
             ):
                 continue
             move_line = line.move_line_id
@@ -53,8 +55,8 @@ class AccountPaymentLine(models.Model):
                         name=line.name,
                     )
                 )
-            journal = line.order_id.journal_id
-            if move_line.account_id in line.order_id._get_liquidity_accounts():
+            journal = order.journal_id
+            if move_line.account_id in order._get_liquidity_accounts():
                 raise ValidationError(
                     _(
                         "Payment line %(name)s can't net journal item "
@@ -66,7 +68,7 @@ class AccountPaymentLine(models.Model):
                     )
                 )
             netted_amount = -sum(
-                line.order_id.payment_line_ids.filtered(
+                order.payment_line_ids.filtered(
                     lambda other, move_line=move_line: other.move_line_id == move_line
                 ).mapped("amount_currency")
             )
@@ -88,46 +90,60 @@ class AccountPaymentLine(models.Model):
                     )
                 )
 
-    def _is_net_zero_group_without_bank(self):
+    def _filter_negative(self):
+        return self.filtered(
+            lambda line: line.currency_id.compare_amounts(line.amount_currency, 0) < 0
+        )
+
+    def _netting_transfer_group(self):
         self.ensure_one()
-        payment_mode = self.order_id.payment_mode_id
-        if not payment_mode.netting or not payment_mode.group_lines:
-            return False
-        if self.partner_bank_id:
-            return False
         grouping_fields = [
             field
             for field in self._get_payment_line_grouping_fields()
             if field != "date"
         ]
-        group_lines = self.order_id.payment_line_ids.filtered(
+        return self.order_id.payment_line_ids.filtered(
             lambda line: all(line[field] == self[field] for field in grouping_fields)
         )
-        return self.currency_id.is_zero(sum(group_lines.mapped("amount_currency")))
+
+    def _is_net_zero_group_without_bank(self):
+        self.ensure_one()
+        order = self.order_id
+        payment_mode = order.payment_mode_id
+        if not (order.netting or payment_mode.netting) or not payment_mode.group_lines:
+            return False
+        if self.partner_bank_id:
+            return False
+        return self.currency_id.is_zero(
+            sum(self._netting_transfer_group().mapped("amount_currency"))
+        )
 
     def _payment_line_grouping_account_key(self):
-        if self.order_id.payment_mode_id.netting:
+        if self.order_id.netting:
             return False
         return super()._payment_line_grouping_account_key()
 
     def _prepare_write_draft2open(self):
         vals = super()._prepare_write_draft2open()
-        order = self.order_id
-        if order.payment_mode_id.netting:
-            today = fields.Date.context_today(self)
-            order_date = (
-                order.date_prefered == "fixed" and order.date_scheduled or today
+        if not self.order_id.netting:
+            return vals
+        transfer_group = self._netting_transfer_group()
+        negative_lines = transfer_group._filter_negative()
+        positive_lines = transfer_group - negative_lines
+        if negative_lines and positive_lines:
+            vals["date"] = min(
+                super(AccountPaymentLine, line)._prepare_write_draft2open()["date"]
+                for line in positive_lines
             )
-            vals["date"] = max(today, order_date)
         return vals
 
     def draft2open_payment_line_check(self):
         res = super().draft2open_payment_line_check()
         self._check_netting_line()
         if (
-            self.order_id.payment_mode_id.netting
+            self.order_id.netting
             and self.communication_type != "normal"
-            and self.currency_id.compare_amounts(self.amount_currency, 0) < 0
+            and self._filter_negative()
         ):
             raise UserError(
                 _(
@@ -139,18 +155,19 @@ class AccountPaymentLine(models.Model):
         return res
 
     def _prepare_account_payment_vals(self):
-        if not self.order_id.payment_mode_id.netting:
+        if not self.order_id.netting:
             return super()._prepare_account_payment_vals()
         paylines = self.sorted("amount_currency", reverse=True)
         vals = super(AccountPaymentLine, paylines[:1])._prepare_account_payment_vals()
         vals.update(
             {
                 "amount": sum(paylines.mapped("amount_currency")),
-                "date": paylines[:1].date,
                 "payment_reference": " - ".join(paylines.mapped("communication")),
                 "payment_line_ids": [(6, 0, paylines.ids)],
             }
         )
+        if paylines._filter_negative():
+            vals["date"] = paylines[:1].date
         return vals
 
     def _prepare_netting_move_line_vals(self, date, default_account):
