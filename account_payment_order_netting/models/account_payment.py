@@ -2,7 +2,22 @@
 # @author Guillaume MASSON <guillaume.masson@akretion.com>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo import models
+from odoo import _, models
+from odoo.exceptions import UserError
+
+SYNCHRONIZED_FIELDS = {
+    "date",
+    "amount",
+    "payment_type",
+    "partner_type",
+    "payment_reference",
+    "is_internal_transfer",
+    "currency_id",
+    "partner_id",
+    "destination_account_id",
+    "partner_bank_id",
+    "journal_id",
+}
 
 
 class AccountPayment(models.Model):
@@ -41,8 +56,20 @@ class AccountPayment(models.Model):
         return super(AccountPayment, payments)._synchronize_from_moves(changed_fields)
 
     def _synchronize_to_moves(self, changed_fields):
-        payments = self.filtered(lambda pay: not pay._is_netting())
-        return super(AccountPayment, payments)._synchronize_to_moves(changed_fields)
+        synchronized_fields = set(changed_fields) & SYNCHRONIZED_FIELDS
+        netting_payments = self.filtered(lambda pay: pay._is_netting())
+        if synchronized_fields and netting_payments:
+            raise UserError(
+                _(
+                    "Payment %(name)s nets several journal items of payment "
+                    "order %(order)s: its fields %(fields)s can't be changed. "
+                    "Cancel the payment order and set it back to draft instead.",
+                    name=netting_payments[0].display_name,
+                    order=netting_payments[0].payment_order_id.name,
+                    fields=", ".join(sorted(synchronized_fields)),
+                )
+            )
+        return super()._synchronize_to_moves(changed_fields)
 
     def _reconcile_payment_lines(self):
         if not self._is_netting():

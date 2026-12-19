@@ -25,3 +25,16 @@ class AccountPaymentMode(models.Model):
                         name=mode.name,
                     )
                 )
+
+    @api.constrains("netting", "group_lines")
+    def _check_netting_group_lines(self):
+        for mode in self:
+            if mode.netting and not mode.group_lines:
+                raise ValidationError(
+                    _(
+                        "Payment mode %(name)s can't use netting without "
+                        "grouping its transactions: a negative line alone would "
+                        "always be refused.",
+                        name=mode.name,
+                    )
+                )

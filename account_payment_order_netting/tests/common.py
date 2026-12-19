@@ -3,6 +3,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import fields
+from odoo.tests import new_test_user
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
@@ -149,3 +150,20 @@ class NettingCommon(AccountTestInvoicingCommon):
         order.open2generated()
         order.generated2uploaded()
         return order
+
+
+class NettingAccountantCommon(NettingCommon):
+    @classmethod
+    def setUpClass(cls, chart_template_ref=None):
+        super().setUpClass(chart_template_ref=chart_template_ref)
+        accountant = new_test_user(
+            cls.env,
+            login="netting_accountant",
+            groups="base.group_partner_manager,"
+            "account.group_account_invoice,"
+            "account_payment_order.group_account_payment",
+            context={"no_reset_password": True},
+            company_id=cls.company.id,
+            company_ids=[(6, 0, cls.company.ids)],
+        )
+        cls.env = cls.env(user=accountant)

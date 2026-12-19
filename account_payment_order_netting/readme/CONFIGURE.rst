@@ -1,5 +1,7 @@
-On an outbound payment mode selectable in payment orders, check **Netting**.
-Payment modes without this option keep the standard behaviour.
+On an outbound payment mode selectable in payment orders, check **Group
+Transactions in Payment Orders** and **Netting**: without grouping, a negative
+line would always be alone in its transfer and refused. Payment modes without
+**Netting** keep the standard behaviour.
 
 An order on a netting payment mode becomes a netting order when it is confirmed
 with at least one negative line. It stays one until it is set back to draft,

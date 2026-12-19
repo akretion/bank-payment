@@ -42,7 +42,11 @@ class AccountPaymentOrder(models.Model):
 
     def draft2open(self):
         for order in self:
-            order.netting = order.payment_mode_id.netting and order.has_negative_line
+            netting = order.payment_mode_id.netting and order.has_negative_line
+            if order.netting != netting:
+                order.with_context(skip_validation_check=True).netting = netting
+            if order.netting:
+                order.payment_line_ids._align_netting_partner_bank()
         return super().draft2open()
 
     def cancel2draft(self):
@@ -88,7 +92,8 @@ class AccountPaymentOrder(models.Model):
             raise UserError(
                 _(
                     "The net amount for partner '%(partner)s' and bank account "
-                    "'%(bank_account)s' is negative (%(amount).2f).",
+                    "'%(bank_account)s' is negative (%(amount).2f). "
+                    "Check the bank account of its negative lines.",
                     partner=payline.partner_id.name,
                     bank_account=payline.partner_bank_id.display_name or "-",
                     amount=paydict["total"],

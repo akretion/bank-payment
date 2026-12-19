@@ -9,12 +9,12 @@ from freezegun import freeze_time
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import NettingCommon
+from .common import NettingAccountantCommon
 
 
 @freeze_time("2026-01-15 12:00:00")
 @tagged("-at_install", "post_install")
-class TestNetZero(NettingCommon):
+class TestNetZero(NettingAccountantCommon):
     @classmethod
     def setUpClass(cls, chart_template_ref=None):
         super().setUpClass(chart_template_ref=chart_template_ref)

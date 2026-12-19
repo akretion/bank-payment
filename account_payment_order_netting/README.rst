@@ -51,8 +51,10 @@ than the residual. Receivable and payable balances stay gross.
 Configuration
 =============
 
-On an outbound payment mode selectable in payment orders, check **Netting**.
-Payment modes without this option keep the standard behaviour.
+On an outbound payment mode selectable in payment orders, check **Group
+Transactions in Payment Orders** and **Netting**: without grouping, a negative
+line would always be alone in its transfer and refused. Payment modes without
+**Netting** keep the standard behaviour.
 
 An order on a netting payment mode becomes a netting order when it is confirmed
 with at least one negative line. It stays one until it is set back to draft,
@@ -86,10 +88,20 @@ liquidity account of the bank journal, are not proposed.
 A line that does not come from a vendor bill takes the bank account of a vendor
 bill line of the same partner in the order, so that it falls into the same
 transfer group; without such a line, the partner's first bank account of the
-order's company.
+order's company. On confirmation, a negative line takes the bank account of the
+positive lines of the same partner and currency when they all use the same one,
+so that a receivable added before the vendor bills still falls into their
+transfer group. When they use several bank accounts, the bank account chosen on
+the negative line is kept.
 
 On confirmation, the order is refused if the net amount of a transfer group is
-negative, even when the partner's total over all its bank accounts is positive.
+negative, even when the partner's total over all its bank accounts is positive:
+check the bank account of its negative lines.
+
+The payment of a netting transfer group cannot be edited from the payment
+(amount, date, partner, bank account, reference...): its entry has one
+counterpart line per payment line. Cancel the order and set it back to draft
+instead.
 
 A negative line must be linked to a debit journal item of its partner, not on a
 liquidity account of the bank journal, and the lines of the order on this journal
@@ -110,6 +122,21 @@ Limits:
 * The module does not check the legal conditions of netting (insolvency
   proceedings, public creditors, consumers, ...): the accountant remains
   responsible for the receivables they net.
+
+Known issues / Roadmap
+======================
+
+* Netting is supported on outbound payment orders only. Inbound orders (direct
+  debit, bills of exchange) would mostly reuse the outbound code with flipped
+  signs, with four complications:
+
+  * on upload, SEPA direct debit updates the last debit date and expires the
+    one-off mandates of every line, net-zero groups included: a one-off mandate
+    would be used without any debit;
+  * a mandate is required on every direct debit line, payable lines included;
+  * the "no debit before maturity" option refuses vendor bills not yet due;
+  * on an accepted bill of exchange, the paper amount differs from the netted
+    amount.
 
 Bug Tracker
 ===========

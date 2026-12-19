@@ -31,6 +31,21 @@ class AccountPaymentLine(models.Model):
                 and not line._is_net_zero_group_without_bank()
             )
 
+    def _align_netting_partner_bank(self):
+        negative_lines = self._filter_negative()
+        positive_lines = self - negative_lines
+        for negative_line in negative_lines:
+            partner_banks = {
+                line.partner_bank_id
+                for line in positive_lines
+                if line.partner_id == negative_line.partner_id
+                and line.currency_id == negative_line.currency_id
+            }
+            if len(partner_banks) == 1:
+                partner_bank = partner_banks.pop()
+                if partner_bank:
+                    negative_line.partner_bank_id = partner_bank
+
     @api.constrains("amount_currency", "move_line_id", "order_id")
     def _check_netting_line(self):
         for line in self:

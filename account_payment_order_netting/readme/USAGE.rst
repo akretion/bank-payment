@@ -13,10 +13,20 @@ liquidity account of the bank journal, are not proposed.
 A line that does not come from a vendor bill takes the bank account of a vendor
 bill line of the same partner in the order, so that it falls into the same
 transfer group; without such a line, the partner's first bank account of the
-order's company.
+order's company. On confirmation, a negative line takes the bank account of the
+positive lines of the same partner and currency when they all use the same one,
+so that a receivable added before the vendor bills still falls into their
+transfer group. When they use several bank accounts, the bank account chosen on
+the negative line is kept.
 
 On confirmation, the order is refused if the net amount of a transfer group is
-negative, even when the partner's total over all its bank accounts is positive.
+negative, even when the partner's total over all its bank accounts is positive:
+check the bank account of its negative lines.
+
+The payment of a netting transfer group cannot be edited from the payment
+(amount, date, partner, bank account, reference...): its entry has one
+counterpart line per payment line. Cancel the order and set it back to draft
+instead.
 
 A negative line must be linked to a debit journal item of its partner, not on a
 liquidity account of the bank journal, and the lines of the order on this journal
