@@ -4,8 +4,8 @@
 
 from freezegun import freeze_time
 
-from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import new_test_user, tagged
 
 from odoo.addons.account_invoice_inter_company.tests.test_inter_company_invoice import (
     TestAccountInvoiceInterCompanyBase,
@@ -100,6 +100,16 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         )
         cls.company_a.interco_dividend_payable_account_id = cls.dividend_payable_account
         cls.company_a.interco_netting_journal_id = cls.misc_journal_company_a
+        billing_user = new_test_user(
+            cls.env,
+            login="interco_netting_billing_user",
+            groups="account.group_account_invoice,"
+            "account_payment_order.group_account_payment",
+            context={"no_reset_password": True},
+            company_id=cls.company_b.id,
+            company_ids=[(6, 0, (cls.company_a | cls.company_b).ids)],
+        )
+        cls.env = cls.env(user=billing_user)
 
     @classmethod
     def _create_dividend_account(cls, code, account_type_xmlid, company):
@@ -330,7 +340,7 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         supplier_invoice_b = self._get_linked_invoice(
             self._post_customer_invoice_company_a(1000.0)
         )
-        self.company_b.intercompany_invoicing = False
+        self.company_b.sudo().intercompany_invoicing = False
         unlinked_invoice = self._post_customer_invoice_company_b(300.0)
         self.assertFalse(self._get_linked_invoice(unlinked_invoice))
 
@@ -446,7 +456,7 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         self.assertFalse(self._dividend_line(candidate).reconciled)
 
     def test_dividend_payable_account_not_set(self):
-        self.company_a.interco_dividend_payable_account_id = False
+        self.company_a.sudo().interco_dividend_payable_account_id = False
         order = self._create_order(
             self._open_line(
                 self._post_supplier_invoice_company_b()
@@ -460,7 +470,7 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
             order.generated2uploaded()
 
     def test_receivable_setting_not_set_is_not_a_dividend(self):
-        self.company_b.interco_dividend_receivable_account_id = False
+        self.company_b.sudo().interco_dividend_receivable_account_id = False
 
         order = self._upload_netted_dividend()
 
@@ -511,7 +521,7 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         self._assert_mirror_reconciled(payable_line, supplier_invoice_a)
 
     def test_net_zero_mirror_journal_not_set(self):
-        self.company_a.interco_netting_journal_id = False
+        self.company_a.sudo().interco_netting_journal_id = False
         order, _customer_invoice_a, _supplier_invoice_a = self._create_net_zero_order()
         order.draft2open()
         order.open2generated()
@@ -535,9 +545,9 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         self._assert_mirror_reconciled(mirror_line, candidate)
 
     def test_net_zero_without_receiving_company_has_no_mirror(self):
-        self.company_a.interco_netting_journal_id = False
+        self.company_a.sudo().interco_netting_journal_id = False
 
-        partner = self.env["res.partner"].create({"name": "External Partner"})
+        partner = self.env["res.partner"].sudo().create({"name": "External Partner"})
         partner.with_company(self.company_b).write(
             {
                 "property_account_receivable_id": self.a_recv_company_b.id,
@@ -633,11 +643,17 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         self.assertEqual(mirror.state, "draft")
 
     def test_net_zero_by_user_of_paying_company_only(self):
-        self.user_company_b.groups_id = [
-            (4, self.env.ref("account_payment_order.group_account_payment").id)
-        ]
+        paying_company_user = new_test_user(
+            self.env(su=True),
+            login="interco_netting_paying_company_user",
+            groups="account.group_account_invoice,"
+            "account_payment_order.group_account_payment",
+            context={"no_reset_password": True},
+            company_id=self.company_b.id,
+            company_ids=[(6, 0, self.company_b.ids)],
+        )
         order, customer_invoice_a, _supplier_invoice_a = self._create_net_zero_order()
-        order_as_user = order.with_user(self.user_company_b).with_context(
+        order_as_user = order.with_user(paying_company_user).with_context(
             allowed_company_ids=[self.company_b.id]
         )
 
@@ -647,6 +663,11 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
         self.assertEqual(mirror.company_id, self.company_a)
         self.assertEqual(mirror.state, "posted")
         self.assertEqual(customer_invoice_a.amount_residual, 0.0)
+        mirror.invalidate_cache()
+        with self.assertRaises(AccessError):
+            mirror.with_user(paying_company_user).with_context(
+                allowed_company_ids=[self.company_b.id]
+            ).read(["name"])
 
         order_as_user.action_cancel()
 
@@ -655,7 +676,7 @@ class TestInterCompanyNetting(NettingCommon, TestAccountInvoiceInterCompanyBase)
 
     def test_payment_line_without_journal_item_not_matched_to_any_entry(self):
         supplier_invoice_b = self._post_supplier_invoice_company_b()
-        self.company_a.intercompany_invoicing = False
+        self.company_a.sudo().intercompany_invoicing = False
         unrelated_invoice = self._post_customer_invoice_company_a(500.0)
         self.assertFalse(self._get_linked_invoice(unrelated_invoice))
         order = self._create_order(
