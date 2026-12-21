@@ -1,0 +1,239 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_payment_order_netting
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_payment_line_create__netting
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_payment_mode__netting
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_payment_order__payment_mode_netting
+msgid ""
+"Allow receivables as negative lines of outbound payment orders: each "
+"transfer pays the net amount of its lines."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_payment_line_create__include_receivables
+msgid ""
+"Also propose the receivables of the partners that have a payable in the "
+"order or in the selection, to net them."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line__bank_account_required
+msgid "Bank Account Required"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model_terms:ir.ui.view,arch_db:account_payment_order_netting.account_payment_order_view_form
+msgid "Confirm Payments"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move__display_name
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment__display_name
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line__display_name
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line_create__display_name
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_mode__display_name
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__has_negative_line
+msgid "Has Negative Line"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move__id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move_line__id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment__id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line__id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line_create__id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_mode__id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__id
+msgid "ID"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line_create__include_receivables
+msgid "Include Receivables"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move____last_update
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move_line____last_update
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment____last_update
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line____last_update
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line_create____last_update
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_mode____last_update
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__netting_move_ids
+#: model_terms:ir.ui.view,arch_db:account_payment_order_netting.account_payment_order_view_form
+msgid "Net-Zero Entries"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_line_create__netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_mode__netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__netting
+msgid "Netting"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__netting_move_count
+msgid "Netting Move Count"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_bank_statement_line__netting_payment_order_id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_move__netting_payment_order_id
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment__netting_payment_order_id
+msgid "Netting Payment Order"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#, python-format
+msgid ""
+"On payment line %(name)s, the netted amount %(amount).2f exceeds the "
+"residual %(residual).2f of journal item %(move_line)s."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment.py:0
+#: code:addons/account_payment_order_netting/models/account_payment.py:0
+#, python-format
+msgid ""
+"Payment %(name)s nets several journal items of payment order %(order)s: its "
+"fields %(fields)s can't be changed. Cancel the payment order and set it back"
+" to draft instead."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_payment_line
+msgid "Payment Lines"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,field_description:account_payment_order_netting.field_account_payment_order__payment_mode_netting
+msgid "Payment Mode Netting"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_payment_mode
+msgid "Payment Modes"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_payment_order
+msgid "Payment Order"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#, python-format
+msgid ""
+"Payment line %(name)s can't net journal item %(move_line)s: its account is a"
+" liquidity account of journal %(journal)s."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#, python-format
+msgid "Payment line %(name)s has a structured reference: it can't be netted."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_line.py:0
+#, python-format
+msgid ""
+"Payment line %(name)s is negative: it must be linked to a debit journal item"
+" of its partner."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_mode.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_mode.py:0
+#, python-format
+msgid ""
+"Payment mode %(name)s can't use netting without grouping its transactions: a"
+" negative line alone would always be refused."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_mode.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_mode.py:0
+#, python-format
+msgid ""
+"Payment mode %(name)s can't use netting: it isn't an outbound payment mode."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_bank_statement_line__netting_payment_order_id
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_move__netting_payment_order_id
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_payment__netting_payment_order_id
+msgid "Payment order whose net-zero transfer group this entry books."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_payment
+msgid "Payments"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model.fields,help:account_payment_order_netting.field_account_payment_order__netting
+msgid ""
+"Set at confirmation when the payment mode allows netting and the order has a"
+" negative line."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: code:addons/account_payment_order_netting/models/account_payment_order.py:0
+#: code:addons/account_payment_order_netting/models/account_payment_order.py:0
+#, python-format
+msgid ""
+"The net amount for partner '%(partner)s' and bank account '%(bank_account)s'"
+" is negative (%(amount).2f). Check the bank account of its negative lines."
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model_terms:ir.ui.view,arch_db:account_payment_order_netting.account_payment_order_view_form
+msgid ""
+"Transfers with netted lines will be paid at the earliest due date of their "
+"vendor bills, not at the due date of each bill. Confirm?"
+msgstr ""
+
+#. module: account_payment_order_netting
+#: model:ir.model,name:account_payment_order_netting.model_account_payment_line_create
+msgid "Wizard to create payment lines"
+msgstr ""
